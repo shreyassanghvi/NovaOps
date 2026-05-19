@@ -1378,3 +1378,25 @@ Supersedes 2026-05-18 § 8.2 grant verification row.
 3. **C-M-7 Day-1 cut**: confirm the included / excluded entity list — anything that should swap in / out?
 4. **C-M-2 role snapshot**: snapshotting role on each audit/sig row solves attribution; OK to skip the full temporal `user_role_history` table for Rev 1?
 5. **D-LD-2 engineer competency**: should `CONTROL` / `PROFICIENCY` be values in the existing `assay_type`, or a separate `competency_kind` column?
+
+---
+
+### Rev 1 § H — Open questions resolved (2026-05-19)
+
+User confirmed all five Rev 1 § G questions on 2026-05-19. Resolutions below are now part of Rev 1.
+
+1. **D-23 — accepted.** Access-log enforced via `lib/db/withAccessLog.ts` + `scripts/check-access-log.ts` CI lint. DEFINER `fn_read_*` wrappers not introduced in Rev 1. Concession documented in `docs/qms/11-GAP-ASSESSMENT.md` § "Read trail enforcement".
+2. **D-24 — accepted.** Integrity report is SHA-256 + write-once bucket (`audit-reports` with versioning + delete-protection + retention lock) + append-only `manifest.jsonl`. KMS-signed reports deferred to future regulated build; logged in `11-GAP-ASSESSMENT.md` § "Cryptographic signing of integrity reports".
+3. **C-M-7 — accepted as drafted.** Day-1 cut entity list (per § C-M-7) is locked. Subsequent days fill in the deferred entities.
+4. **C-M-2 — snapshot only.** `signer_role user_role_enum NOT NULL` on `e_signature`; `actor_role user_role_enum NOT NULL` on `audit_event`. Temporal `user_role_history` table not introduced in Rev 1; logged in `11-GAP-ASSESSMENT.md` § "Temporal role history".
+5. **D-LD-2 — separate `competency_kind` column.** Supersedes § D-LD-2 above:
+   - `operator_competency.competency_kind enum NOT NULL`, values `{CLINICAL, CONTROL, PROFICIENCY}`.
+   - `operator_competency.assay_type text NOT NULL` continues to hold the clinical assay name (e.g. `'HSV-1'`); for `CONTROL` / `PROFICIENCY` rows, `assay_type` records the panel name or control set, not a sentinel.
+   - `fn_create_device_test_run` competency lookup:
+     - `run_type='CLINICAL_SPECIMEN'` → require row with `competency_kind='CLINICAL'`, matching `instrument_model` and `assay_type`.
+     - `run_type='CONTROL_POSITIVE' | 'CONTROL_NEGATIVE'` → require row with `competency_kind='CONTROL'` and matching `instrument_model`.
+     - `run_type='PROFICIENCY'` → require row with `competency_kind='PROFICIENCY'` and matching `instrument_model`.
+   - `fn_issue_competency` signature gains `p_competency_kind`.
+   - The `audit_action_signature_requirement` table is unchanged (`COMPETENCY_ISSUE` requires no sig; `COMPETENCY_REVOKE` requires admin sig).
+
+With these five resolutions, Rev 1 is **content-locked**. Status of the 2026-05-18 section is now "superseded by 2026-05-19 Rev 1 (content-locked, pending user final sign-off)". Next step is your final read-through and approval, then the implementation plan section gets appended.
