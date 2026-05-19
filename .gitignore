@@ -1,0 +1,61 @@
+# --- IDE / editor ---
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# --- Env / secrets (NEVER commit) ---
+.env
+.env.local
+.env.*.local
+.env.production
+*.pem
+*.key
+
+# --- Node / Next.js ---
+node_modules/
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+.turbo/
+
+# --- Vercel ---
+.vercel/
+
+# --- Supabase local ---
+supabase/.branches/
+supabase/.temp/
+supabase/.env
+
+# --- Python (legacy, repo started as PyCharm project) ---
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Test / coverage ---
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+
+# --- Logs ---
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- OS / misc ---
+.cache/
+tmp/
